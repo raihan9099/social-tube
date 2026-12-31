@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+cookies.txt
+*.cookies.txt
+data/*
+!data/cookie.js
+cache/
+tmp/
+*.log
+*.bak
+.DS_Store
