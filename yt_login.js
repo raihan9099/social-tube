@@ -8,6 +8,11 @@ const TOKEN_FILE = path.join(process.cwd(), 'data', 'token.json');
 const PLACEHOLDERS = new Set(['', 'apnar-client-id', 'apnar-client-secret', 'YOUR_CLIENT_ID', 'YOUR_CLIENT_SECRET']);
 
 function getCreds() {
+  const procId = String(process.env.YT_CLIENT_ID || '').trim();
+  const procSec = String(process.env.YT_CLIENT_SECRET || '').trim();
+  if (procId && !PLACEHOLDERS.has(procId) && procSec && !PLACEHOLDERS.has(procSec)) {
+    return { clientId: procId, clientSecret: procSec };
+  }
   for (const p of [ENV_FILE, DATA_ENV]) {
     try {
       if (!fs.existsSync(p)) continue;
@@ -30,11 +35,6 @@ function getCreds() {
         return { clientId: id, clientSecret: sec };
       }
     } catch (e) {}
-  }
-  const procId = String(process.env.YT_CLIENT_ID || '').trim();
-  const procSec = String(process.env.YT_CLIENT_SECRET || '').trim();
-  if (procId && !PLACEHOLDERS.has(procId) && procSec && !PLACEHOLDERS.has(procSec)) {
-    return { clientId: procId, clientSecret: procSec };
   }
   return null;
 }
