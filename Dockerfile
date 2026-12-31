@@ -1,7 +1,6 @@
 FROM node:22-slim
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    NODE_ENV=production \
     NODE_OPTIONS="--max-old-space-size=320" \
     PORT=3000
 
@@ -26,16 +25,19 @@ RUN python3 -m pip install --no-cache-dir --break-system-packages -U "yt-dlp[def
     && python3 -m pip install --no-cache-dir --break-system-packages "bgutil-ytdlp-pot-provider==${BGUTIL_VERSION}"
 
 # Build matching bgutil PO token provider at /opt/bgutil/build/main.js
+# Note: --include=dev ensures TypeScript (tsc) is installed before compiling
 RUN git clone --depth 1 --single-branch --branch "${BGUTIL_VERSION}" \
       https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /tmp/bgutil-repo \
     && mv /tmp/bgutil-repo/server /opt/bgutil \
     && rm -rf /tmp/bgutil-repo \
     && cd /opt/bgutil \
-    && npm ci --no-audit --no-fund \
-    && npx tsc \
+    && npm ci --include=dev --no-audit --no-fund \
+    && ./node_modules/.bin/tsc \
     && npm prune --omit=dev \
     && npm cache clean --force \
     && test -f /opt/bgutil/build/main.js
+
+ENV NODE_ENV=production
 
 WORKDIR /app
 
