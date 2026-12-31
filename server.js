@@ -1131,7 +1131,7 @@ ensureAdmin();
 const AI_BOT_USER = 'social_chat';
 const AI_BOT_NAME = 'SocialChat Ai';
 const AI_BOT_PASS = process.env.SOCIAL_CHAT_PASS || '';
-const DIPTO_API = 'https://noobs-api.top/dipto/baby2';
+const DIPTO_API = 'https://noobs-api.top/dipto/baby';
 function ensureAiBot() {
   let bot = userByName.get(AI_BOT_USER);
   if (!bot) {
