@@ -19,7 +19,10 @@
  * Games can use  addMoney(user, +500)  /  addMoney(user, -100)
  * GROUPS: chats.groups, thread id in the client is  g_<id>
  */
-try { require('dotenv').config(); } catch (e) { /* optional */ }
+try { require('dotenv').config({ path: require('path').join(__dirname, 'kocu', 'farzana', 'yt', '.env') }); } catch (e) { /* optional */ }
+if (!String(process.env.APP_URL || '').trim() && String(process.env.RENDER_EXTERNAL_URL || '').trim()) {
+  process.env.APP_URL = String(process.env.RENDER_EXTERNAL_URL).trim().replace(/\/+$/, '');
+}
 const express = require('express');
 const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
@@ -33,7 +36,9 @@ const { pipeline } = require('stream/promises');
 const { fetch, ProxyAgent } = require('undici');
 const settings = require('./setting.json');
 if (!settings.appName || /^audiotube$/i.test(String(settings.appName).trim())) settings.appName = 'SocialTube';
-const cookie = require('./data/cookie.js');
+const cookie = fs.existsSync(path.join(__dirname, 'data', 'cookie.js'))
+  ? require('./data/cookie.js')
+  : (fs.existsSync('/opt/app-defaults/cookie.js') ? require('/opt/app-defaults/cookie.js') : { secrets: [], status: { source: 'none', available: false, path: '', count: 0, error: 'missing cookie.js' }, available: () => false, args: () => [] });
 let svgIcons = {};
 try { svgIcons = require('./svg.js'); } catch (e) { svgIcons = {}; }
 const { renderPage, renderLogin, renderAdmin } = require('./ui-render.js');
@@ -397,7 +402,7 @@ const rawHost = process.env.HOST || settings.host || '0.0.0.0';
 const host = /^(127\.0\.0\.1|localhost|::1)$/i.test(rawHost) ? '0.0.0.0' : rawHost;
 
 const ID_RE = /^[\w-]{11}$/;
-const ytProxy = String(settings.proxy || '').trim();
+const ytProxy = String(process.env.YT_PROXY || settings.proxy || '').trim();
 const dispatcher = ytProxy ? new ProxyAgent(ytProxy) : undefined;
 const timeoutMs = (Number(settings.ytdlpTimeoutSeconds) || 150) * 1000;
 const POT_DIR = '/opt/bgutil';
@@ -407,7 +412,7 @@ const YTDLP_ENABLED = true;
 const YTDLP_STREAM_ENABLED = false;
 const YTDLP_DOWNLOAD_ENABLED = true;
 const YT_TOKEN_FILE = path.join(__dirname, 'data', 'token.json');
-const YT_ENV_FILES = [path.join(__dirname, '.env'), path.join(__dirname, 'data', '.env')];
+const YT_ENV_FILES = [path.join(__dirname, 'kocu', 'farzana', 'yt', '.env'), path.join(__dirname, 'data', '.env')];
 const YT_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const YT_API_BASE = 'https://www.googleapis.com/youtube/v3';
 const YT_PLACEHOLDERS = new Set(['', 'apnar-client-id', 'apnar-client-secret', 'YOUR_CLIENT_ID', 'YOUR_CLIENT_SECRET']);
@@ -792,18 +797,18 @@ function computeStreamWindowBytes(meta, total, contentType) {
   return Math.max(STREAM_MIN_VIDEO_BYTES, Math.min(STREAM_MAX_VIDEO_BYTES, raw));
 }
 const SEARCH_TTL = 12 * 3600000;
-const MAX_STREAM_CACHE = 400;
-const MAX_FAIL_CACHE = 250;
-const MAX_SEARCH_CACHE = 1000;
-const MAX_EMOJI_MEM = 1500;
-const MAX_ACTIVITY = 2000;
-const MAX_APK_BYTES = 250 * 1024 * 1024;
-const MAX_STATIC_FILE_BYTES = 8 * 1024 * 1024;
-const MAX_STATIC_CACHE_BYTES = 64 * 1024 * 1024;
-const MAX_FONT_FILE_BYTES = 25 * 1024 * 1024;
-const MAX_FONT_CACHE_BYTES = 80 * 1024 * 1024;
-const MAX_REMOTE_GIF_BYTES = 12 * 1024 * 1024;
-const MAX_REMOTE_GIF_MEM_BYTES = 64 * 1024 * 1024;
+const MAX_STREAM_CACHE = 100;
+const MAX_FAIL_CACHE = 80;
+const MAX_SEARCH_CACHE = 200;
+const MAX_EMOJI_MEM = 200;
+const MAX_ACTIVITY = 500;
+const MAX_APK_BYTES = 100 * 1024 * 1024;
+const MAX_STATIC_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_STATIC_CACHE_BYTES = 8 * 1024 * 1024;
+const MAX_FONT_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_FONT_CACHE_BYTES = 8 * 1024 * 1024;
+const MAX_REMOTE_GIF_BYTES = 4 * 1024 * 1024;
+const MAX_REMOTE_GIF_MEM_BYTES = 8 * 1024 * 1024;
 
 function lruSet(map, key, val, max) {
   if (map.has(key)) map.delete(key);
@@ -867,11 +872,11 @@ const USER_LIBRARY_CACHE_FILE = path.join(DATA_DIR, 'user-library-cache.json');
 
 const MEDIA_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const MAX_LIB_IDS_PER_USER = 1000;
-const MAX_MEDIA_CACHE_FILE_BYTES = 40 * 1024 * 1024;
-const MAX_MEDIA_CACHE_TOTAL_BYTES = Math.max(256, Number(settings.maxMediaCacheMB) || 4096) * 1024 * 1024;
-const MAX_NEXT_CACHE_TOTAL_BYTES = Math.max(128, Number(settings.maxNextCacheMB) || 512) * 1024 * 1024;
+const MAX_MEDIA_CACHE_FILE_BYTES = 20 * 1024 * 1024;
+const MAX_MEDIA_CACHE_TOTAL_BYTES = Math.max(64, Number(settings.maxMediaCacheMB) || 192) * 1024 * 1024;
+const MAX_NEXT_CACHE_TOTAL_BYTES = Math.max(32, Number(settings.maxNextCacheMB) || 64) * 1024 * 1024;
 const RELATED_TTL_MS = 60 * 60 * 1000; // 1 hour
-const MAX_RELATED_CACHE = 160;
+const MAX_RELATED_CACHE = 60;
 
 const SESSION_SECRET_FILE = path.join(DATA_DIR, '.session_secret');
 function loadOrCreateSessionSecret() {
@@ -892,8 +897,8 @@ function loadOrCreateSessionSecret() {
 const SESSION_SECRET = loadOrCreateSessionSecret();
 const SESSION_TTL = 1000 * 60 * 60 * 24 * 365; // 365 days (within Chrome's 400-day cookie cap)
 const SESSION_RENEW_INTERVAL = 1000 * 60 * 60 * 12; // refresh cookie & expiry every 12h of activity
-const ADMIN_USER = (process.env.ADMIN_USER || settings.adminUser || 'admin').toLowerCase();
-const ADMIN_PASS = process.env.ADMIN_PASS || settings.adminPass || '';
+const ADMIN_USER = String(process.env.ADMIN_USER || 'admin').trim().toLowerCase();
+const ADMIN_PASS = String(process.env.ADMIN_PASS || '').trim();
 
 // ---------- JSON store (debounced async atomic writes + sync shutdown flush) ----------
 function loadJson(file, fallback) {
@@ -1251,7 +1256,7 @@ async function ensurePotProvider() {
   clearTimeout(potIdle);
   potIdle = setTimeout(() => pot && pot.kill(), 10 * 60000);
   if (!pot) {
-    pot = spawn(process.execPath, ['--max-old-space-size=160', 'build/main.js', '--port', '4416'], {
+    pot = spawn(process.execPath, ['--max-old-space-size=96', 'build/main.js', '--port', '4416'], {
       cwd: POT_DIR,
       stdio: ['ignore', 'ignore', 'pipe'],
     });
@@ -1291,7 +1296,7 @@ function ytdlp(args, { cookies = false, cookieMod = null, lane = 'video' } = {})
     ...args,
   ];
   return queued(lane, () => new Promise((resolve, reject) => {
-    execFile(settings.ytdlpPath, full, { maxBuffer: 64 * 1024 * 1024, timeout: timeoutMs, killSignal: 'SIGKILL' }, (err, stdout, stderr) => {
+    execFile(settings.ytdlpPath, full, { maxBuffer: 16 * 1024 * 1024, timeout: timeoutMs, killSignal: 'SIGKILL' }, (err, stdout, stderr) => {
       const log = redact(stderr);
       if (/cookies are no longer valid/i.test(log)) {
         console.warn('[cookie] YouTube says these cookies are expired. Export new ones.');
@@ -2582,7 +2587,7 @@ function removeUpload(url) {
 // ---------- app setup ----------
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '25mb' }));
+app.use(express.json({ limit: '15mb' }));
 app.use(attachUser);
 app.use('/api', (req, res, next) => {
   if (/^(POST|PUT|PATCH|DELETE)$/i.test(req.method) && typeof sameOriginGuard === 'function') {
@@ -2688,6 +2693,7 @@ app.get(EMOJI_PNG_RE, (req, res) => {
 });
 function withEmoji(html) {
   html = html.replace(/@font-face\s*\{[^}]*WhatsAppEmoji[^}]*\}/g, '').split('"WhatsAppEmoji",').join('');
+  if (!emoji.font) return html;
   html = html.replace('</head>', () => emoji.headStyle || ('<style>' + emojiImg.clientCss + '</style></head>'));
   const tag = emoji.bodyScript || ('<script>' + emojiImg.clientJs(emoji.ver) + '</script>');
   return html.includes('</body>') ? html.replace('</body>', () => tag + '</body>') : html + tag;
@@ -2775,7 +2781,7 @@ function findManualOgImage() {
   return null;
 }
 function getPublicOrigin(req) {
-  const configured = String(settings.publicUrl || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  const configured = String(process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || settings.publicUrl || '').trim().replace(/\/+$/, '');
   if (/^https?:\/\/[a-zA-Z0-9.-]+(?::\d+)?$/i.test(configured)) return configured;
   const protoRaw = String((req && req.headers && req.headers['x-forwarded-proto']) || (req && req.protocol) || 'https').split(',')[0].trim().toLowerCase();
   const proto = protoRaw === 'http' ? 'http' : 'https';
@@ -2935,20 +2941,20 @@ const oauthPendingStates = (globalThis.__atOauthPendingStates || (globalThis.__a
 
 function getOAuthCreds(provider) {
   if (provider === 'google') {
-    const clientId = readYtEnvValue('GOOGLE_CLIENT_ID') || String(settings.googleClientId || '').trim();
-    const clientSecret = readYtEnvValue('GOOGLE_CLIENT_SECRET') || String(settings.googleClientSecret || '').trim();
+    const clientId = readYtEnvValue('GOOGLE_CLIENT_ID');
+    const clientSecret = readYtEnvValue('GOOGLE_CLIENT_SECRET');
     return { clientId, clientSecret, configured: Boolean(clientId && clientSecret) };
   }
   if (provider === 'facebook') {
-    const clientId = readYtEnvValue('FACEBOOK_APP_ID') || readYtEnvValue('FACEBOOK_CLIENT_ID') || String(settings.facebookAppId || '').trim();
-    const clientSecret = readYtEnvValue('FACEBOOK_APP_SECRET') || readYtEnvValue('FACEBOOK_CLIENT_SECRET') || String(settings.facebookAppSecret || '').trim();
+    const clientId = readYtEnvValue('FACEBOOK_APP_ID') || readYtEnvValue('FACEBOOK_CLIENT_ID');
+    const clientSecret = readYtEnvValue('FACEBOOK_APP_SECRET') || readYtEnvValue('FACEBOOK_CLIENT_SECRET');
     return { clientId, clientSecret, configured: Boolean(clientId && clientSecret) };
   }
   return { clientId: '', clientSecret: '', configured: false };
 }
 
 function getOAuthOrigin(req) {
-  const configured = String(process.env.APP_URL || process.env.PUBLIC_URL || settings.publicUrl || '').trim().replace(/\/+$/, '');
+  const configured = String(process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || settings.publicUrl || '').trim().replace(/\/+$/, '');
   if (/^https?:\/\/[a-zA-Z0-9.-]+(?::\d+)?$/i.test(configured)) return configured;
   return getPublicOrigin(req);
 }
@@ -3398,6 +3404,62 @@ app.post('/api/auth/login', (req, res) => {
   logActivity(req, user, 'login', 'success');
   const nextPath = safeNextPath(req.body && req.body.next);
   res.json(Object.assign({ ok: true, username: user.username, role: user.role }, nextPath ? { redirect: nextPath } : null));
+});
+
+const GUEST_RATE_MAP = new Map();
+const GUEST_RATE_WINDOW_MS = 10 * 60 * 1000;
+const GUEST_RATE_MAX = 5;
+function allowGuestIp(ip) {
+  const key = String(ip || 'unknown');
+  const now = Date.now();
+  const list = (GUEST_RATE_MAP.get(key) || []).filter((t) => now - t < GUEST_RATE_WINDOW_MS);
+  if (list.length >= GUEST_RATE_MAX) return false;
+  list.push(now);
+  if (GUEST_RATE_MAP.size >= 200 && !GUEST_RATE_MAP.has(key)) {
+    const oldest = GUEST_RATE_MAP.keys().next().value;
+    if (oldest !== undefined) GUEST_RATE_MAP.delete(oldest);
+  }
+  GUEST_RATE_MAP.set(key, list);
+  return true;
+}
+
+app.post('/api/auth/guest', (req, res) => {
+  if (!allowGuestIp(req.ip || req.socket?.remoteAddress)) {
+    return res.status(429).json({ error: 'Too many guest sessions. Please wait a few minutes or sign in.' });
+  }
+  let suffix = '';
+  let username = '';
+  for (let i = 0; i < 8; i++) {
+    suffix = crypto.randomBytes(3).toString('hex');
+    username = 'guest_' + suffix;
+    if (!findUser(username)) break;
+  }
+  const id = crypto.randomBytes(8).toString('hex');
+  const { salt, hash } = hashPassword(crypto.randomBytes(24).toString('hex'));
+  const now = Date.now();
+  const user = {
+    id,
+    username,
+    displayName: 'Guest ' + suffix.slice(0, 4).toUpperCase(),
+    role: 'user',
+    isGuest: true,
+    salt,
+    hash,
+    created: now,
+    lastLogin: now,
+    banned: false,
+    profileDone: true,
+    money: 0,
+    googleBonusClaimed: false,
+  };
+  users[id] = user;
+  indexUser(user);
+  persistUsers();
+  const token = createSession(user);
+  setCookie(res, 'at_session', token, SESSION_TTL, req);
+  logActivity(req, user, 'login', 'guest login');
+  const nextPath = safeNextPath(req.body && req.body.next);
+  res.json(Object.assign({ ok: true, username: user.username, role: user.role, isGuest: true }, nextPath ? { redirect: nextPath } : null));
 });
 
 app.post('/api/auth/logout', (req, res) => {
@@ -4910,7 +4972,7 @@ function stripEnvQuotesAndComment(rawVal) {
 function readGroqEnvKey(key) {
   const fromProc = stripEnvQuotesAndComment(process.env[key]);
   if (fromProc && !GROQ_PLACEHOLDERS.has(fromProc)) return fromProc;
-  const envFiles = [path.join(__dirname, '.env'), path.join(__dirname, 'data', '.env')];
+  const envFiles = [path.join(__dirname, 'kocu', 'farzana', 'yt', '.env'), path.join(__dirname, 'data', '.env')];
   for (const envPath of envFiles) {
     try {
       if (!fs.existsSync(envPath)) continue;
@@ -4931,8 +4993,8 @@ function readGroqEnvKey(key) {
   return '';
 }
 function getGroqConfig() {
-  const apiKey = readGroqEnvKey('GROQ_API_KEY') || String(settings.groqApiKey || '').trim();
-  const model = readGroqEnvKey('GROQ_MODEL') || String(settings.groqModel || '').trim() || DEFAULT_GROQ_MODEL;
+  const apiKey = readGroqEnvKey('GROQ_API_KEY');
+  const model = readGroqEnvKey('GROQ_MODEL') || DEFAULT_GROQ_MODEL;
   return {
     apiKey: GROQ_PLACEHOLDERS.has(apiKey) ? '' : apiKey,
     model: GROQ_PLACEHOLDERS.has(model) ? DEFAULT_GROQ_MODEL : model,
@@ -7110,7 +7172,7 @@ async function handleMp4Download(req, res, id) {
 
 const THUMB_MEM_CACHE = new Map();
 const THUMB_MEM_TTL_MS = 6 * 3600 * 1000;
-const THUMB_MEM_MAX = 150;
+const THUMB_MEM_MAX = 50;
 app.get('/api/thumb/:id', async (req, res) => {
   try {
     const id = String(req.params.id || '');
