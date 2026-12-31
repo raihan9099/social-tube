@@ -5809,7 +5809,7 @@ const BBY_DASHBOARD_HTML = `<!DOCTYPE html>
   <header>
     <div>
       <h1>Bby Bulk Importer</h1>
-      <div class="sub">Local JSON database (কোনো MongoDB নেই) • API: noobs-api.top/dipto/baby2</div>
+      <div class="sub">Local JSON database (কোনো MongoDB নেই) • API: noobs-api.top/dipto/baby</div>
     </div>
     <div class="row">
       <button type="button" id="themeBtn">Dark Mode</button>
