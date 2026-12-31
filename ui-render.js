@@ -10327,7 +10327,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-
 .go:disabled{opacity:.6;cursor:not-allowed}
 .lg-div{display:flex;align-items:center;gap:12px;margin:20px 0 16px;color:#6b7280;font-size:12px;font-weight:500}
 .lg-div:before,.lg-div:after{content:"";flex:1;height:1px;background-image:radial-gradient(circle,#cbd5e1 1px,transparent 1px);background-size:6px 1px;background-repeat:repeat-x;background-position:center}
-.lg-socials{display:flex;justify-content:center}
+.lg-socials{display:flex;flex-direction:column;gap:10px}
 .soc-btn{width:100%;height:46px;border-radius:12px;background:#ffffff;border:1px solid #e7ebf2;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 16px;color:#111827;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.04);transition:transform .12s,border-color .15s,box-shadow .15s,background .15s}
 .soc-btn:hover{border-color:#d2dae6;background:#f9fbfd;box-shadow:0 5px 14px rgba(15,23,42,.08);transform:translateY(-1px)}
 .soc-btn:active{transform:scale(.97)}
@@ -10540,6 +10540,10 @@ ${FONT_LINK}
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.0 24.0 0 0 0 0 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
       <span>Continue with Google</span>
     </a>
+    <button type="button" class="soc-btn" id="guestBtn" aria-label="Continue as a guest">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Continue as a guest</span>
+    </button>
   </div>
   <p style="text-align:center;font-size:12px;color:var(--mu);margin-top:16px;">
     By continuing, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer" data-legal="terms" style="color:var(--a);text-decoration:underline;">Terms of Service</a> &amp; <a href="/privacy" target="_blank" rel="noopener noreferrer" data-legal="privacy" style="color:var(--a);text-decoration:underline;">Privacy Policy</a>.
@@ -10664,6 +10668,20 @@ ${FONT_LINK}
       location.href=redir||(j.role==='admin'?'/admin':(mode==='reg'&&j.googleBonusEligible?'/?welcome=google_bonus':'/'));
     }catch(e){showMsg(e.message,false);$('go').disabled=false}
   }
+  async function guestLogin(){
+    var btn=$('guestBtn');
+    if(!btn||btn.disabled)return;
+    btn.disabled=true;$('go').disabled=true;showMsg('',false);
+    try{
+      var nextP='';try{var np=new URLSearchParams(location.search).get('next')||'';if(np&&np.charAt(0)==='/'&&np.charAt(1)!=='/')nextP=np;}catch(er){}
+      var r=await fetch('/api/auth/guest',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({next:nextP})});
+      var j=await r.json().catch(function(){return{}});
+      if(!r.ok)throw new Error(j.error||'Guest sign-in failed');
+      var redir=(j&&typeof j.redirect==='string'&&j.redirect.charAt(0)==='/'&&j.redirect.charAt(1)!=='/')?j.redirect:'';
+      location.href=redir||'/';
+    }catch(e){showMsg(e.message,false);btn.disabled=false;$('go').disabled=false}
+  }
+  if($('guestBtn'))$('guestBtn').addEventListener('click',guestLogin);
   $('lgForm').addEventListener('submit',submit);
 })();
 </script>
