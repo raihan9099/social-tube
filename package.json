@@ -1,0 +1,23 @@
+{
+  "name": "socialtube",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SocialTube streaming, messenger, and multiplayer games server",
+  "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.78",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "fs-extra": "^11.3.0",
+    "gifenc": "^1.0.3",
+    "undici": "^7.4.0",
+    "web-push": "^3.6.7"
+  }
+}
