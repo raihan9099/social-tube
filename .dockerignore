@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+.env
+.env.*
+data/*
+!data/cookie.js
+cache
+tmp
+*.log
+*.bak
+cookies.txt
+*.cookies.txt
